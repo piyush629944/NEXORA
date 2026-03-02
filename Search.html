@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexara Search</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: #020617;
+    color: white;
+}
+
+/* Header */
+.header {
+    display: flex;
+    align-items: center;
+    padding: 15px 40px;
+    gap: 20px;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+    background: linear-gradient(90deg, #22d3ee, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.search-bar {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background: rgba(255,255,255,0.05);
+    border-radius: 40px;
+    padding: 10px 20px;
+}
+
+.search-bar input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: white;
+    outline: none;
+}
+
+/* Results */
+.results {
+    padding: 30px 100px;
+}
+
+.result {
+    margin-bottom: 25px;
+    padding: 15px;
+    border-radius: 15px;
+    background: rgba(255,255,255,0.03);
+    transition: 0.3s;
+}
+
+.result:hover {
+    background: rgba(255,255,255,0.08);
+}
+
+.result a {
+    color: #38bdf8;
+    font-size: 18px;
+    text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <div class="logo">Nexara</div>
+
+    <div class="search-bar">
+        <input type="text" id="searchInput">
+    </div>
+
+    <div style="width:35px;height:35px;border-radius:50%;background:#6366f1;display:flex;align-items:center;justify-content:center;">
+        PK
+    </div>
+</div>
+
+<div class="results" id="results"></div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const query = params.get("q");
+
+document.getElementById("searchInput").value = query;
+
+async function getResults() {
+    let res = await fetch("https://api.duckduckgo.com/?q=" + query + "&format=json");
+    let data = await res.json();
+
+    let container = document.getElementById("results");
+
+    data.RelatedTopics.slice(0,10).forEach(item => {
+        if(item.Text){
+            container.innerHTML += `
+                <div class="result">
+                    <a href="${item.FirstURL}" target="_blank">${item.Text}</a>
+                </div>
+            `;
+        }
+    });
+}
+
+getResults();
+</script>
+
+</body>
+</html>
